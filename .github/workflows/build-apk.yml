@@ -31,10 +31,15 @@ jobs:
           java-version: '21'
 
       - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+
+      - name: Instalar Android API 36 y aceptar licencias
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Instalar dependencias
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Verificar tipos TypeScript
         run: npm run lint
@@ -46,7 +51,7 @@ jobs:
 
       - name: Preparar proyecto Android con Capacitor
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save @capacitor/core@^8 @capacitor/cli@^8 @capacitor/android@^8
           npx cap add android
           npx cap sync android
 
@@ -63,7 +68,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../MartTracks-Movil.apk
 
       - name: Subir APK como artefacto de Actions

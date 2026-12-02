@@ -6,6 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
-dist-pc/
-MartTracks-Escritorio-PC.zip
-MartTracks-Escritorio-Mac-Linux.tar.gz
+android/
+MartTracks-Movil.apk
