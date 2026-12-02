@@ -30,6 +30,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Instalar dependencias
         run: npm install
 
@@ -38,7 +41,7 @@ jobs:
 
       - name: Compilar WebApp móvil con Vite
         env:
-          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || '' }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || vars.VITE_API_BASE_URL || '' }}
         run: npm run build
 
       - name: Preparar proyecto Android con Capacitor
@@ -47,12 +50,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Copiar iconos a mipmap Android
+      - name: Copiar iconos de MartTracks a Android
         run: |
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "android/app/src/main/res/mipmap-$density"
             cp public/pwa-192x192.png "android/app/src/main/res/mipmap-$density/ic_launcher.png"
             cp public/pwa-maskable-512x512.png "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+            cp public/pwa-maskable-512x512.png "android/app/src/main/res/mipmap-$density/ic_launcher_foreground.png"
           done
 
       - name: Compilar APK Debug
@@ -77,6 +81,6 @@ jobs:
           name: MartTracks Móvil (APK Android)
           body: |
             APK oficial de **MartTracks Móvil** compilada automáticamente con Capacitor y Vite.
-            Creador puro de playlists ArtTrack (sin navegador interno ni Cloudflare Tunnel): al terminar tu playlist te pregunta si quieres abrirla en el navegador, YouTube Music, Spotify o tu app preferida.
+            Creador puro de playlists ArtTrack: al terminar tu playlist te pregunta si quieres abrirla en el navegador, YouTube Music, Spotify o tu app preferida.
           files: |
             MartTracks-Movil.apk
